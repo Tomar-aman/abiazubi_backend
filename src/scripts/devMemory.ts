@@ -10,7 +10,7 @@ import { hashPassword } from "../utils/password";
   const mem = await MongoMemoryServer.create();
   await connectDb(mem.getUri("uniregional"));
   await User.create({ name: "Demo Admin", email: "admin@uniregional.local", password: await hashPassword("Admin12345!"), role: "superadmin" });
-  await City.insertMany(["Leipzig", "Halle", "Dresden"].map(name => ({ name })));
+  await City.insertMany([["Leipzig", "04109"], ["Halle (Saale)", "06108"], ["Dresden", "01067"]].map(([name, zip]) => ({ name, zip })));
   await Industry.insertMany(["Logistik", "IT & Software", "Energie"].map(name => ({ name })));
   await JobType.insertMany(["Ausbildung", "Duales Studium", "Praktikum", "Vollzeit"].map(name => ({ name })));
   // Express 5 passes listen errors (e.g. port already in use) to this callback

@@ -36,7 +36,7 @@ export function createApp() {
   app.use("/api/jobs", jobs);
   app.use("/api/job-types", masterDataRouter(JobType, "Job type", { model: "job", field: "jobTypes" }));
   app.use("/api/industries", masterDataRouter(Industry, "Industry", { model: "company", field: "industry" }));
-  app.use("/api/cities", masterDataRouter(City, "City", { model: "company", field: "cities" }));
+  app.use("/api/cities", masterDataRouter(City, "City", { model: "company", field: "cities" }, { withZip: true }));
   app.use("/api/settings", settings);
   app.use("/api/dashboard", dashboard);
   app.use("/api/uploads", uploads);

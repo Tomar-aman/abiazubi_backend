@@ -36,6 +36,8 @@ export const jobBody = z.object({
   jobTypes: z.array(objectId).max(20).optional(),
   status: z.enum(["active", "inactive"]).optional(),
   applicationEmail: optEmail,
+  phone: optText(40),
+  website: optUrl,
   description: z.string().max(20000).optional(),
   images: z.array(fileZ).max(20).optional(),
   documents: z.array(fileZ).max(20).optional(),

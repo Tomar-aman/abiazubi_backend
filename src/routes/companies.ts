@@ -12,7 +12,7 @@ r.use(requireAuth);
 
 const populate = [
   { path: "industry", select: "name" },
-  { path: "cities", select: "name" },
+  { path: "cities", select: "name zip" },
 ];
 
 /** A company user may only touch its own company. */

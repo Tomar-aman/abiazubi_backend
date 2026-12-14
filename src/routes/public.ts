@@ -7,7 +7,7 @@ import { env } from "../config/env";
 const r = Router();
 
 const abs = (f: any) => (f && f.url ? { ...f, url: env.apiUrl + f.url } : f);
-const activeOnly = { match: { status: "active", deletedAt: null }, select: "name" };
+const activeOnly = { match: { status: "active", deletedAt: null }, select: "name zip" };
 
 function companyOut(c: any) {
   const { createdBy, industry, deletedAt, __v, ...rest } = c;
@@ -25,7 +25,7 @@ function jobOut(j: any) {
 const activeCompanyIds = async (extra: any = {}) => (await Company.find({ status: "active", ...extra }).select("_id").lean()).map(c => c._id);
 
 r.get("/cities", async (_req, res) => {
-  res.json({ items: await City.find({ status: "active" }).select("name").sort({ name: 1 }).collation({ locale: "de" }).lean() });
+  res.json({ items: await City.find({ status: "active" }).select("name zip").sort({ name: 1 }).collation({ locale: "de" }).lean() });
 });
 
 r.get("/job-types", async (_req, res) => {

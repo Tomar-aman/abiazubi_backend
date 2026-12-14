@@ -9,6 +9,8 @@ export interface IJob {
   jobTypes: Types.ObjectId[];
   status: Status;
   applicationEmail: string;
+  phone: string;
+  website: string;
   description: string;
   images: StoredFile[];
   documents: StoredFile[];
@@ -25,6 +27,8 @@ const jobSchema = new Schema<IJob>(
     jobTypes: [{ type: Schema.Types.ObjectId, ref: "JobType", index: true }],
     status: { type: String, enum: ["active", "inactive"], default: "active", index: true },
     applicationEmail: { type: String, trim: true, lowercase: true, default: "" },
+    phone: { type: String, trim: true, default: "" },
+    website: { type: String, trim: true, default: "" },
     description: { type: String, default: "" },
     images: { type: [fileSchema], default: [] },
     documents: { type: [fileSchema], default: [] },
