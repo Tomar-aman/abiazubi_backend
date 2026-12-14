@@ -16,4 +16,4 @@ import mongoose from "mongoose";
     console.log(`[seed] super admin ${email} created`);
   }
   await mongoose.disconnect();
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(e => { console.error(`\n[seed] ${e instanceof Error ? e.message : e}\n`); process.exit(1); });
