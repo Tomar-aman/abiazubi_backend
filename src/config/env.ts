@@ -20,6 +20,8 @@ export const env = {
     from: process.env.SMTP_FROM || "UniRegional <no-reply@example.com>",
   },
   uploadDir: process.env.UPLOAD_DIR || "uploads",
+  // optional, e.g. "8.8.8.8,1.1.1.1" – when the system DNS cannot resolve mongodb+srv:// SRV records
+  dnsServers: (process.env.DNS_SERVERS || "").split(",").map(s => s.trim()).filter(Boolean),
 };
 
 if (!env.jwtSecret) {

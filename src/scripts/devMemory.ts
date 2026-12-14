@@ -13,5 +13,12 @@ import { hashPassword } from "../utils/password";
   await City.insertMany(["Leipzig", "Halle", "Dresden"].map(name => ({ name })));
   await Industry.insertMany(["Logistik", "IT & Software", "Energie"].map(name => ({ name })));
   await JobType.insertMany(["Ausbildung", "Duales Studium", "Praktikum", "Vollzeit"].map(name => ({ name })));
-  createApp().listen(env.port, () => console.log(`[api] in-memory http://localhost:${env.port}  login: admin@uniregional.local / Admin12345!`));
+  // Express 5 passes listen errors (e.g. port already in use) to this callback
+  createApp().listen(env.port, err => {
+    if (err) {
+      console.error(`\n[api] could not listen on port ${env.port}: ${err.message}\n  Is another server (e.g. npm run dev / dev:memory) already running?\n`);
+      process.exit(1);
+    }
+    console.log(`[api] in-memory http://localhost:${env.port}  login: admin@uniregional.local / Admin12345!`);
+  });
 })().catch(e => { console.error(e); process.exit(1); });
