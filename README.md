@@ -1,10 +1,10 @@
-# UniRegional – Backend
+# Abi Azubi – Backend
 
-REST API for the UniRegional admin panel and public API for the mobile app.
+REST API for the Abi Azubi admin panel and public API for the mobile app.
 
 Stack: Node.js, Express 5, TypeScript, MongoDB (Mongoose), JWT, Nodemailer, Multer.
 
-Admin panel: https://github.com/Tomar-aman/uniregional_admin
+Admin panel: https://github.com/Tomar-aman/abiazubi_admin
 
 ## Try it without MongoDB
 

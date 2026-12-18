@@ -44,7 +44,7 @@ r.post("/", async (req, res) => {
   const u = await User.create({ name: b.name, email, password: await hashPassword(password), role: "superadmin", createdBy: req.user!._id });
   let emailSent = false;
   if (b.sendEmail !== false) {
-    const m = welcomeEmail({ companyName: "UniRegional Admin", email, password, loginUrl: `${env.adminUrl}/login` });
+    const m = welcomeEmail({ companyName: "Abi Azubi Admin", email, password, loginUrl: `${env.adminUrl}/login` });
     try { emailSent = await sendMail(email, m.subject, m.html); } catch (e) { console.error("[mail] admin welcome", e); }
   }
   res.status(201).json({ admin: u, emailSent, password: b.generatePassword ? password : undefined });

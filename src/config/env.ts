@@ -17,7 +17,7 @@ export const env = {
     secure: process.env.SMTP_SECURE === "true",
     user: process.env.SMTP_USER || "",
     pass: process.env.SMTP_PASS || "",
-    from: process.env.SMTP_FROM || "UniRegional <no-reply@example.com>",
+    from: process.env.SMTP_FROM || "Abi Azubi <no-reply@example.com>",
   },
   uploadDir: process.env.UPLOAD_DIR || "uploads",
   // optional, e.g. "8.8.8.8,1.1.1.1" – when the system DNS cannot resolve mongodb+srv:// SRV records

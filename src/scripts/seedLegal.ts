@@ -47,7 +47,7 @@ const imprint = `
 
 const privacy = `
 <h3>Teil A – Datenschutzerklärung</h3>
-<p>Mit dieser Datenschutzerklärung informieren wir dich darüber, welche personenbezogenen Daten wir bei der Nutzung der UniRegional-App, des Admin-Bereichs für Unternehmen und unserer Server verarbeiten.</p>
+<p>Mit dieser Datenschutzerklärung informieren wir dich darüber, welche personenbezogenen Daten wir bei der Nutzung der Abi-Azubi-App, des Admin-Bereichs für Unternehmen und unserer Server verarbeiten.</p>
 
 <h3>1. Verantwortlicher</h3>
 <p>${COMPANY}<br>${ADDRESS}<br>E-Mail: ${P("E-Mail-Adresse")}<br>Telefon: ${P("Telefonnummer")}</p>
@@ -100,7 +100,7 @@ const privacy = `
 <h3>Teil B – Allgemeine Geschäftsbedingungen (AGB)</h3>
 
 <h3>§ 1 Geltungsbereich</h3>
-<p>(1) Diese AGB gelten für alle Verträge zwischen ${COMPANY} („Anbieter“) und Unternehmen über die Präsentation von Unternehmensprofilen und Stellenanzeigen in der UniRegional-App („Kunde“).</p>
+<p>(1) Diese AGB gelten für alle Verträge zwischen ${COMPANY} („Anbieter“) und Unternehmen über die Präsentation von Unternehmensprofilen und Stellenanzeigen in der Abi-Azubi-App („Kunde“).</p>
 <p>(2) Das Angebot richtet sich ausschließlich an Unternehmer im Sinne von § 14 BGB, nicht an Verbraucher.</p>
 <p>(3) Abweichende Bedingungen des Kunden gelten nur, wenn der Anbieter ihnen ausdrücklich schriftlich zustimmt.</p>
 

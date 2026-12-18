@@ -33,9 +33,9 @@ function layout(body: string) {
   return `<!doctype html><html><body style="margin:0;background:#F5F7FA;font-family:Poppins,Arial,sans-serif;color:#1A202C">
 <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 12px">
 <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:16px;overflow:hidden">
-<tr><td style="background:linear-gradient(135deg,#0096A4,#005C66);padding:24px 28px;color:#fff;font-size:22px;font-weight:800">Uni<span style="color:#F1841D">Regional</span></td></tr>
+<tr><td style="background:linear-gradient(135deg,#0096A4,#005C66);padding:24px 28px;color:#fff;font-size:22px;font-weight:800"><span style="color:#F1841D">Abi</span> Azubi</td></tr>
 <tr><td style="padding:28px;font-size:14px;line-height:1.6">${body}</td></tr>
-<tr><td style="padding:16px 28px;background:#F7FAFC;color:#718096;font-size:12px">UniRegional</td></tr>
+<tr><td style="padding:16px 28px;background:#F7FAFC;color:#718096;font-size:12px">Abi Azubi</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -48,20 +48,20 @@ export function welcomeEmail(o: { companyName: string; email: string; password: 
 <tr><td style="color:#718096">E-mail</td><td>${esc(o.email)}</td></tr>
 <tr><td style="color:#718096">Password / Passwort</td><td style="font-family:monospace;font-size:15px">${esc(o.password)}</td></tr></table>`;
   return {
-    subject: `Your UniRegional account – ${o.companyName}`,
-    html: layout(`<h2 style="margin:0 0 12px">Welcome to UniRegional</h2>
+    subject: `Your Abi Azubi account – ${o.companyName}`,
+    html: layout(`<h2 style="margin:0 0 12px">Welcome to Abi Azubi</h2>
 <p>An account has been created for <b>${esc(o.companyName)}</b>. You can now log in and manage your company profile and jobs.</p>
 ${creds}${btn(o.loginUrl, "Log in")}
 <p style="color:#718096">Please change your password after the first login (Settings).</p>
 <hr style="border:0;border-top:1px solid #E2E8F0;margin:24px 0">
-<h3 style="margin:0 0 8px">Willkommen bei UniRegional</h3>
+<h3 style="margin:0 0 8px">Willkommen bei Abi Azubi</h3>
 <p>Für <b>${esc(o.companyName)}</b> wurde ein Zugang erstellt. Melde dich an, um Unternehmensprofil und Jobs zu verwalten. Bitte ändere dein Passwort nach der ersten Anmeldung (Einstellungen).</p>`),
   };
 }
 
 export function resetEmail(o: { link: string; minutes: number }) {
   return {
-    subject: "Reset your UniRegional password",
+    subject: "Reset your Abi Azubi password",
     html: layout(`<h2 style="margin:0 0 12px">Reset your password</h2>
 <p>We received a request to reset your password. The link is valid for ${o.minutes} minutes.</p>
 ${btn(o.link, "Set new password")}
@@ -86,5 +86,5 @@ ${o.description ? row("Beschreibung", esc(o.description).replace(/\n/g, "<br>"))
 }
 
 export function testEmail() {
-  return { subject: "UniRegional – SMTP test", html: layout(`<p>Your SMTP settings work. ✅</p>`) };
+  return { subject: "Abi Azubi – SMTP test", html: layout(`<p>Your SMTP settings work. ✅</p>`) };
 }

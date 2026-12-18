@@ -14,7 +14,7 @@ export async function connectDb(uri: string) {
     const msg = e instanceof Error ? e.message : String(e);
     throw new Error(
       `MongoDB is not reachable at ${redactUri(uri)} (${msg}).\n` +
-        "  • Set MONGO_URI in uniregional_backend/.env (copy .env.example), e.g. a MongoDB Atlas URI, or\n" +
+        "  • Set MONGO_URI in abiazubi_backend/.env (copy .env.example), e.g. a MongoDB Atlas URI, or\n" +
         (/querySrv/.test(msg) ? "  • the DNS cannot resolve the SRV record: set DNS_SERVERS=8.8.8.8,1.1.1.1 in .env, or\n" : "") +
         "  • start a local MongoDB, or\n" +
         "  • run `npm run dev:memory` to try the API without MongoDB (data is lost on exit)."
