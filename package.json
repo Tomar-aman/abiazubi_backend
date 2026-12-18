@@ -9,6 +9,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "seed:admin": "tsx src/scripts/seedAdmin.ts",
+    "seed:pricing": "tsx src/scripts/seedPricing.ts",
+    "seed:legal": "tsx src/scripts/seedLegal.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

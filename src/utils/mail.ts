@@ -71,6 +71,20 @@ ${btn(o.link, "Set new password")}
   };
 }
 
+export function contactQueryEmail(o: { company: string; email: string; phone: string; description?: string; link: string }) {
+  const row = (k: string, v: string) => `<tr><td style="color:#718096;vertical-align:top">${k}</td><td>${v}</td></tr>`;
+  return {
+    subject: `Neue Kontaktanfrage – ${o.company}`,
+    html: layout(`<h2 style="margin:0 0 12px">Neue Kontaktanfrage</h2>
+<table cellpadding="6" style="background:#F7FAFC;border-radius:10px;margin:12px 0;font-size:14px">
+${row("Unternehmen", esc(o.company))}
+${row("E-Mail", `<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`)}
+${row("Telefon", esc(o.phone))}
+${o.description ? row("Beschreibung", esc(o.description).replace(/\n/g, "<br>")) : ""}
+</table>${btn(o.link, "Im Admin-Panel öffnen")}`),
+  };
+}
+
 export function testEmail() {
   return { subject: "UniRegional – SMTP test", html: layout(`<p>Your SMTP settings work. ✅</p>`) };
 }

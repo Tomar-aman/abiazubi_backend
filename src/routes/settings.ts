@@ -2,8 +2,12 @@ import { Router } from "express";
 import { z } from "zod";
 import { Setting } from "../models";
 import { requireAuth, requireSuperAdmin } from "../middleware/auth";
-import { parse, badRequest } from "../utils/http";
+import { parse, badRequest, notFound } from "../utils/http";
 import { getSmtpConfig, sendMail, testEmail, SmtpConfig } from "../utils/mail";
+import { cleanHtml } from "../utils/sanitize";
+import { getContactPage, contactPageBody, CONTACT_PAGE_KEY } from "../utils/contactPage";
+import { getLegalPage, legalPageBody, legalSlug, legalKey } from "../utils/contentPages";
+import { getAppConfig, appConfigBody, APP_CONFIG_KEY } from "../utils/appConfig";
 
 const r = Router();
 r.use(requireAuth, requireSuperAdmin);
@@ -48,6 +52,50 @@ r.post("/smtp/test", async (req, res) => {
     throw badRequest(`Sending failed: ${e?.message || e}`);
   }
   res.json({ message: "Test e-mail sent" });
+});
+
+/* ---------- contact page ("Kontakt") ---------- */
+
+r.get("/contact-page", async (_req, res) => {
+  res.json(await getContactPage());
+});
+
+r.put("/contact-page", async (req, res) => {
+  const b = parse(contactPageBody, req.body);
+  const value = { ...b, description: cleanHtml(b.description), formText: cleanHtml(b.formText) };
+  await Setting.findOneAndUpdate({ key: CONTACT_PAGE_KEY }, { value }, { upsert: true });
+  res.json(value);
+});
+
+/* ---------- app settings (language) ---------- */
+
+r.get("/app", async (_req, res) => {
+  res.json(await getAppConfig());
+});
+
+r.put("/app", async (req, res) => {
+  const b = parse(appConfigBody, req.body);
+  await Setting.findOneAndUpdate({ key: APP_CONFIG_KEY }, { value: { ...(await getAppConfig()), ...b } }, { upsert: true });
+  res.json(await getAppConfig());
+});
+
+/* ---------- legal pages: /legal/privacy, /legal/imprint ---------- */
+
+const slugOf = (req: any) => {
+  const s = legalSlug.safeParse(req.params.slug);
+  if (!s.success) throw notFound("Page");
+  return s.data;
+};
+
+r.get("/legal/:slug", async (req, res) => {
+  res.json(await getLegalPage(slugOf(req)));
+});
+
+r.put("/legal/:slug", async (req, res) => {
+  const slug = slugOf(req);
+  const b = parse(legalPageBody, req.body);
+  await Setting.findOneAndUpdate({ key: legalKey(slug) }, { value: { title: b.title, content: cleanHtml(b.content) } }, { upsert: true });
+  res.json(await getLegalPage(slug));
 });
 
 export default r;

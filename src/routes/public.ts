@@ -1,7 +1,13 @@
 import { Router } from "express";
-import { Company, Job, City, JobType } from "../models";
-import { idParam, listQuery, searchRegex, notFound, objectId } from "../utils/http";
+import { z } from "zod";
+import { rateLimit } from "express-rate-limit";
+import { Company, Job, City, JobType, ContactQuery, PricingPlan } from "../models";
+import { idParam, listQuery, searchRegex, notFound, objectId, parse } from "../utils/http";
 import { env } from "../config/env";
+import { getContactPage } from "../utils/contactPage";
+import { getAppConfig } from "../utils/appConfig";
+import { getPricingPage, getLegalPage, legalSlug } from "../utils/contentPages";
+import { sendMail, contactQueryEmail } from "../utils/mail";
 
 /** Read-only API for the mobile app. Only active, not deleted data. */
 const r = Router();
@@ -80,6 +86,61 @@ r.get("/jobs/:id", async (req, res) => {
     .lean();
   if (!j) throw notFound("Job");
   res.json(jobOut(j));
+});
+
+/* ---------- app settings ---------- */
+
+r.get("/app-config", async (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json(await getAppConfig());
+});
+
+/* ---------- pricing & legal pages ---------- */
+
+r.get("/pricing", async (_req, res) => {
+  const [page, plans] = await Promise.all([
+    getPricingPage(),
+    PricingPlan.find({ status: "active" }).select("-status -__v -createdAt -updatedAt").sort({ order: 1, createdAt: 1 }).lean(),
+  ]);
+  res.json({ ...page, plans });
+});
+
+r.get("/legal/:slug", async (req, res) => {
+  const s = legalSlug.safeParse(req.params.slug);
+  if (!s.success) throw notFound("Page");
+  res.json(await getLegalPage(s.data));
+});
+
+/* ---------- contact page ---------- */
+
+r.get("/contact-page", async (_req, res) => {
+  res.json(await getContactPage());
+});
+
+const contactLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false, message: { message: "Too many requests, try again later" } });
+
+const contactBody = z.object({
+  company: z.string().trim().min(1, "Company is required").max(150),
+  email: z.string().trim().max(200).email("Invalid e-mail"),
+  phone: z.string().trim().min(3, "Phone number is required").max(40).regex(/^[0-9+()\/\-. ]+$/, "Invalid phone number"),
+  description: z.string().trim().max(5000).optional().default(""),
+  consent: z.literal(true, { message: "Please accept the privacy notice" }),
+  website: z.string().max(0).optional(), // honeypot – must stay empty
+});
+
+r.post("/contact", contactLimiter, async (req, res) => {
+  const b = parse(contactBody, req.body);
+  const q = await ContactQuery.create({
+    company: b.company, email: b.email, phone: b.phone, description: b.description, consent: true,
+    ip: req.ip || "", userAgent: String(req.headers["user-agent"] || "").slice(0, 300),
+  });
+  // notify the address shown on the contact page – never fail the request because of e-mail
+  const page = await getContactPage();
+  if (page.email) {
+    const m = contactQueryEmail({ ...b, link: `${env.adminUrl}/contact-queries?id=${q._id}` });
+    sendMail(page.email, m.subject, m.html).catch(e => console.error("[mail] contact query notification failed:", e?.message || e));
+  }
+  res.status(201).json({ message: "Thank you! We will get back to you as soon as possible." });
 });
 
 export default r;

@@ -15,6 +15,8 @@ import settings from "./routes/settings";
 import dashboard from "./routes/dashboard";
 import uploads from "./routes/uploads";
 import publicApi from "./routes/public";
+import contactQueries from "./routes/contactQueries";
+import pricing from "./routes/pricing";
 import { masterDataRouter } from "./routes/masterData";
 
 export function createApp() {
@@ -40,6 +42,8 @@ export function createApp() {
   app.use("/api/settings", settings);
   app.use("/api/dashboard", dashboard);
   app.use("/api/uploads", uploads);
+  app.use("/api/contact-queries", contactQueries);
+  app.use("/api/pricing", pricing);
   app.use("/api/public", publicApi);
 
   app.use(notFoundHandler);
