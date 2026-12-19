@@ -13,7 +13,7 @@ npm install
 npm run dev:memory   # http://localhost:4000, in-memory DB, data is lost on exit
 ```
 
-Demo login: `admin@uniregional.local` / `Admin12345!`
+Demo login: `admin@abiazubi.local` / `Admin12345!`
 
 ## Setup
 
