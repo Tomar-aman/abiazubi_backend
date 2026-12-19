@@ -8,6 +8,7 @@ import { cleanHtml } from "../utils/sanitize";
 import { getContactPage, contactPageBody, CONTACT_PAGE_KEY } from "../utils/contactPage";
 import { getLegalPage, legalPageBody, legalSlug, legalKey } from "../utils/contentPages";
 import { getAppConfig, appConfigBody, APP_CONFIG_KEY } from "../utils/appConfig";
+import { getScreenTexts, screenTextsBody, SCREEN_TEXTS_KEY } from "../utils/screenTexts";
 
 const r = Router();
 r.use(requireAuth, requireSuperAdmin);
@@ -64,6 +65,18 @@ r.put("/contact-page", async (req, res) => {
   const b = parse(contactPageBody, req.body);
   const value = { ...b, description: cleanHtml(b.description), formText: cleanHtml(b.formText) };
   await Setting.findOneAndUpdate({ key: CONTACT_PAGE_KEY }, { value }, { upsert: true });
+  res.json(value);
+});
+
+/* ---------- texts of the app's main screens ---------- */
+
+r.get("/screen-texts", async (_req, res) => {
+  res.json(await getScreenTexts());
+});
+
+r.put("/screen-texts", async (req, res) => {
+  const value = parse(screenTextsBody, req.body);
+  await Setting.findOneAndUpdate({ key: SCREEN_TEXTS_KEY }, { value }, { upsert: true });
   res.json(value);
 });
 

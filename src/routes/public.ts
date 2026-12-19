@@ -6,6 +6,7 @@ import { idParam, listQuery, searchRegex, notFound, objectId, parse } from "../u
 import { env } from "../config/env";
 import { getContactPage } from "../utils/contactPage";
 import { getAppConfig } from "../utils/appConfig";
+import { getScreenTexts } from "../utils/screenTexts";
 import { getPricingPage, getLegalPage, legalSlug } from "../utils/contentPages";
 import { sendMail, contactQueryEmail } from "../utils/mail";
 
@@ -72,8 +73,18 @@ r.get("/jobs", async (req, res) => {
   const cf: any = {};
   if (objectId.safeParse(req.query.city).success) cf.cities = req.query.city;
   if (objectId.safeParse(req.query.company).success) cf._id = req.query.company;
-  const filter: any = { status: "active", company: { $in: await activeCompanyIds(cf) } };
-  if (q.search) filter.title = searchRegex(q.search);
+  const companyIds = await activeCompanyIds(cf);
+  const filter: any = { status: "active", company: { $in: companyIds } };
+  if (q.search) {
+    // match the job title, or the name / city / zip of its company
+    const rx = searchRegex(q.search);
+    const cityIds = (await City.find({ status: "active", $or: [{ name: rx }, { zip: rx }] }).select("_id").lean()).map(c => c._id);
+    const matching = await activeCompanyIds({
+      _id: { $in: companyIds },
+      $or: [{ name: rx }, { "address.city": rx }, { "address.zip": rx }, { cities: { $in: cityIds } }],
+    });
+    filter.$or = [{ title: rx }, { company: { $in: matching } }];
+  }
   if (objectId.safeParse(req.query.jobType).success) filter.jobTypes = req.query.jobType;
   const [items, total] = await Promise.all([
     Job.find(filter)
@@ -100,6 +111,11 @@ r.get("/jobs/:id", async (req, res) => {
 r.get("/app-config", async (_req, res) => {
   res.set("Cache-Control", "no-store");
   res.json(await getAppConfig());
+});
+
+r.get("/screen-texts", async (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json(await getScreenTexts());
 });
 
 /* ---------- pricing & legal pages ---------- */
