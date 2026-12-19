@@ -38,11 +38,18 @@ r.get("/job-types", async (_req, res) => {
   res.json({ items: await JobType.find({ status: "active" }).select("name").sort({ name: 1 }).collation({ locale: "de" }).lean() });
 });
 
-// ?city=&search=&page=&limit=
+// ?city=&search=&letter=&page=&limit=  (search also matches city name/zip)
 r.get("/companies", async (req, res) => {
   const q = listQuery(req.query, ["createdAt", "name"]);
   const filter: any = { status: "active" };
-  if (q.search) filter.name = searchRegex(q.search);
+  if (q.search) {
+    // match the company name, its address city/zip, or one of its cities
+    const rx = searchRegex(q.search);
+    const cityIds = (await City.find({ status: "active", $or: [{ name: rx }, { zip: rx }] }).select("_id").lean()).map(c => c._id);
+    filter.$or = [{ name: rx }, { "address.city": rx }, { "address.zip": rx }, { cities: { $in: cityIds } }];
+  }
+  const letter = String(req.query.letter ?? "");
+  if (/^[A-Za-z]$/.test(letter)) filter.name = new RegExp(`^${letter}`, "i");
   if (objectId.safeParse(req.query.city).success) filter.cities = req.query.city;
   const [items, total] = await Promise.all([
     Company.find(filter).populate({ path: "cities", ...activeOnly }).sort(q.sort).skip(q.skip).limit(q.limit).lean(),
